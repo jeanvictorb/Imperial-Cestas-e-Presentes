@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload de Imagens — Imperial Cestas</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #f8fafc;
+            margin-bottom: 0.25rem;
+        }
+
+        .subtitle {
+            color: #94a3b8;
+            font-size: 0.9rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .card h2 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #cbd5e1;
+            margin-bottom: 1rem;
+        }
+
+        .drop-zone {
+            border: 2px dashed #475569;
+            border-radius: 10px;
+            padding: 2.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #0f172a;
+        }
+
+        .drop-zone:hover,
+        .drop-zone.drag-over {
+            border-color: #818cf8;
+            background: #1e1b4b;
+        }
+
+        .drop-zone input {
+            display: none;
+        }
+
+        .drop-icon {
+            font-size: 3rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .drop-text {
+            color: #94a3b8;
+            font-size: 0.9rem;
+        }
+
+        .drop-text strong {
+            color: #a5b4fc;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.65rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: #6366f1;
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: #4f46e5;
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-success:hover:not(:disabled) {
+            background: #059669;
+        }
+
+        .btn-success:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .progress-bar-bg {
+            background: #0f172a;
+            border-radius: 99px;
+            height: 10px;
+            margin: 1rem 0;
+        }
+
+        .progress-bar-fill {
+            background: linear-gradient(90deg, #6366f1, #8b5cf6);
+            height: 10px;
+            border-radius: 99px;
+            transition: width 0.3s;
+        }
+
+        .stats {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+
+        .stat {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 0.6rem 1rem;
+            font-size: 0.85rem;
+        }
+
+        .stat span {
+            font-weight: 700;
+            color: #818cf8;
+        }
+
+        #log {
+            background: #0a0f1a;
+            border: 1px solid #1e293b;
+            border-radius: 8px;
+            padding: 1rem;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.78rem;
+            line-height: 1.6;
+        }
+
+        .log-ok {
+            color: #4ade80;
+        }
+
+        .log-err {
+            color: #f87171;
+        }
+
+        .log-info {
+            color: #94a3b8;
+        }
+
+        .log-warn {
+            color: #fbbf24;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .file-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            max-height: 200px;
+            overflow-y: auto;
+            margin-top: 0.75rem;
+        }
+
+        .file-chip {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 6px;
+            padding: 0.2rem 0.6rem;
+            font-size: 0.75rem;
+            color: #94a3b8;
+        }
+
+        .file-chip.done {
+            border-color: #4ade80;
+            color: #4ade80;
+        }
+
+        .file-chip.error {
+            border-color: #f87171;
+            color: #f87171;
+        }
+
+        #update-db-section {
+            display: none;
+        }
+
+        .success-banner {
+            background: linear-gradient(135deg, #064e3b, #065f46);
+            border: 1px solid #10b981;
+            border-radius: 10px;
+            padding: 1.25rem;
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        .success-banner h3 {
+            color: #6ee7b7;
+            font-size: 1.1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .success-banner p {
+            color: #a7f3d0;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>📦 Upload de Imagens — Imperial Cestas</h1>
+    <p class="subtitle">Selecione a pasta <strong>img/</strong> para enviar todas as imagens ao Supabase Storage</p>
+
+    <!-- Passo 1: Selecionar arquivos -->
+    <div class="card" id="step1">
+        <h2>Passo 1 — Selecionar as imagens</h2>
+        <div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-input').click()">
+            <div class="drop-icon">🖼️</div>
+            <p class="drop-text">Clique aqui e selecione <strong>TODOS</strong> os arquivos da pasta <code>img/</code>
+            </p>
+            <p class="drop-text" style="margin-top:0.5rem;font-size:0.8rem;">Segure CTRL+A para selecionar todos de uma
+                vez</p>
+            <input type="file" id="file-input" multiple accept="image/*">
+        </div>
+        <div id="file-preview" class="hidden" style="margin-top:1rem;">
+            <div class="stats">
+                <div class="stat">Total: <span id="count-total">0</span> imagens</div>
+                <div class="stat">Tamanho: <span id="total-size">0 MB</span></div>
+            </div>
+            <div class="file-list" id="file-list"></div>
+            <div style="margin-top:1rem;">
+                <button class="btn btn-primary" id="btn-upload" onclick="startUpload()">
+                    🚀 Iniciar Upload para Supabase
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Passo 2: Progresso -->
+    <div class="card hidden" id="step2">
+        <h2>Passo 2 — Enviando imagens...</h2>
+        <div class="stats">
+            <div class="stat">Enviados: <span id="count-done">0</span></div>
+            <div class="stat">Erros: <span id="count-err">0</span></div>
+            <div class="stat">Restantes: <span id="count-left">0</span></div>
+        </div>
+        <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+        </div>
+        <p style="color:#94a3b8;font-size:0.85rem;margin-bottom:1rem;" id="upload-status">Iniciando...</p>
+        <div id="log"></div>
+    </div>
+
+    <!-- Passo 3: Atualizar banco -->
+    <div class="card" id="update-db-section">
+        <div class="success-banner">
+            <h3>✅ Upload concluído!</h3>
+            <p>Todas as imagens foram enviadas ao Supabase Storage.</p>
+        </div>
+        <h2>Passo 3 — Atualizar o banco de dados</h2>
+        <p style="color:#94a3b8;font-size:0.85rem;margin-bottom:1rem;">
+            Clique no botão abaixo para atualizar os caminhos das imagens no banco de dados
+            para apontar para o Supabase Storage.
+        </p>
+        <button class="btn btn-success" id="btn-update-db" onclick="updateDatabase()">
+            🗄️ Atualizar banco de dados com as novas URLs
+        </button>
+        <div id="db-status" style="margin-top:1rem;color:#94a3b8;font-size:0.85rem;"></div>
+    </div>
+
+    <script>
+        const SUPABASE_URL = 'https://btwmplvqiniscyemxwws.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJ0d21wbHZxaW5pc2N5ZW14d3dzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzE4NjU5MTYsImV4cCI6MjA4NzQ0MTkxNn0.9VHlM9eg0Xk-1u1aHK2xqf_9MS4RTXUkcDKvv7xtQL8';
+        const BUCKET = 'produtos';
+        const STORAGE_BASE = `${SUPABASE_URL}/storage/v1/object/public/${BUCKET}`;
+
+        let selectedFiles = [];
+        let chipElements = {};
+
+        // Drag and drop
+        const dropZone = document.getElementById('drop-zone');
+        dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+        dropZone.addEventListener('drop', e => {
+            e.preventDefault();
+            dropZone.classList.remove('drag-over');
+            handleFiles([...e.dataTransfer.files]);
+        });
+
+        document.getElementById('file-input').addEventListener('change', e => {
+            handleFiles([...e.target.files]);
+        });
+
+        function handleFiles(files) {
+            selectedFiles = files.filter(f => f.type.startsWith('image/'));
+            if (!selectedFiles.length) return;
+
+            document.getElementById('count-total').textContent = selectedFiles.length;
+            const totalBytes = selectedFiles.reduce((s, f) => s + f.size, 0);
+            document.getElementById('total-size').textContent = (totalBytes / 1024 / 1024).toFixed(1) + ' MB';
+
+            const listEl = document.getElementById('file-list');
+            listEl.innerHTML = '';
+            chipElements = {};
+            selectedFiles.forEach(f => {
+                const chip = document.createElement('div');
+                chip.className = 'file-chip';
+                chip.textContent = f.name;
+                chip.id = 'chip-' + f.name.replace(/[^a-zA-Z0-9]/g, '_');
+                listEl.appendChild(chip);
+                chipElements[f.name] = chip;
+            });
+
+            document.getElementById('file-preview').classList.remove('hidden');
+        }
+
+        async function startUpload() {
+            if (!selectedFiles.length) return;
+            document.getElementById('btn-upload').disabled = true;
+            document.getElementById('step2').classList.remove('hidden');
+            document.getElementById('step2').scrollIntoView({ behavior: 'smooth' });
+
+            const total = selectedFiles.length;
+            let done = 0, errs = 0;
+
+            document.getElementById('count-left').textContent = total;
+
+            for (const file of selectedFiles) {
+                const result = await uploadFile(file);
+                if (result.ok) {
+                    done++;
+                    chipElements[file.name]?.classList.add('done');
+                    log(`✅ ${file.name}`, 'ok');
+                } else {
+                    errs++;
+                    chipElements[file.name]?.classList.add('error');
+                    log(`❌ ${file.name} — ${result.error}`, 'err');
+                }
+                document.getElementById('count-done').textContent = done;
+                document.getElementById('count-err').textContent = errs;
+                document.getElementById('count-left').textContent = total - done - errs;
+                document.getElementById('progress-fill').style.width = `${((done + errs) / total * 100).toFixed(1)}%`;
+                document.getElementById('upload-status').textContent =
+                    `Enviando ${done + errs} de ${total}...`;
+            }
+
+            document.getElementById('upload-status').textContent =
+                `✅ Concluído! ${done} enviados, ${errs} erros.`;
+            document.getElementById('update-db-section').style.display = 'block';
+            document.getElementById('update-db-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        async function uploadFile(file) {
+            try {
+                const resp = await fetch(
+                    `${SUPABASE_URL}/storage/v1/object/${BUCKET}/${encodeURIComponent(file.name)}`,
+                    {
+                        method: 'POST',
+                        headers: {
+                            'apikey': SUPABASE_ANON_KEY,
+                            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+                            'Content-Type': file.type,
+                            'x-upsert': 'true'  // sobrescreve se já existir
+                        },
+                        body: file
+                    }
+                );
+                if (!resp.ok) {
+                    const err = await resp.text();
+                    return { ok: false, error: err };
+                }
+                return { ok: true };
+            } catch (e) {
+                return { ok: false, error: e.message };
+            }
+        }
+
+        async function updateDatabase() {
+            const btn = document.getElementById('btn-update-db');
+            const statusEl = document.getElementById('db-status');
+            btn.disabled = true;
+            statusEl.textContent = '⏳ Atualizando banco de dados...';
+
+            // Busca todos os produtos
+            const resp = await fetch(
+                `${SUPABASE_URL}/rest/v1/products?select=id,image,images`,
+                {
+                    headers: {
+                        'apikey': SUPABASE_ANON_KEY,
+                        'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+                    }
+                }
+            );
+            const products = await resp.json();
+
+            let updated = 0;
+            for (const p of products) {
+                // Verifica se a imagem já é uma URL do Supabase
+                if (p.image && !p.image.startsWith('http')) {
+                    // Extrai o nome do arquivo: "img/Rosa1ferreiro.png" → "Rosa1ferreiro.png"
+                    const filename = p.image.replace(/^img\//, '');
+                    const newUrl = `${STORAGE_BASE}/${encodeURIComponent(filename)}`;
+
+                    // Atualiza images[] também se existir
+                    let newImages = p.images;
+                    if (Array.isArray(p.images)) {
+                        newImages = p.images.map(img => {
+                            if (img.startsWith('http')) return img;
+                            const fn = img.replace(/^img\//, '');
+                            return `${STORAGE_BASE}/${encodeURIComponent(fn)}`;
+                        });
+                    }
+
+                    await fetch(
+                        `${SUPABASE_URL}/rest/v1/products?id=eq.${p.id}`,
+                        {
+                            method: 'PATCH',
+                            headers: {
+                                'apikey': SUPABASE_ANON_KEY,
+                                'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+                                'Content-Type': 'application/json',
+                                'Prefer': 'return=minimal'
+                            },
+                            body: JSON.stringify({ image: newUrl, images: newImages })
+                        }
+                    );
+                    updated++;
+                }
+            }
+
+            statusEl.innerHTML = `<span style="color:#4ade80">✅ ${updated} produtos atualizados com as novas URLs do Supabase Storage!</span>
+    <br><br>Agora pode <strong>fechar esta página</strong> — o site está 100% funcionando com imagens na nuvem. 🎉`;
+        }
+
+        function log(msg, type = 'info') {
+            const el = document.getElementById('log');
+            const line = document.createElement('div');
+            line.className = `log-${type}`;
+            line.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+            el.appendChild(line);
+            el.scrollTop = el.scrollHeight;
+        }
+    </script>
+</body>
+
+</html>

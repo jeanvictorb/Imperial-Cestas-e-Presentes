@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin — Imperial Cestas</title>
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="stylesheet" href="admin.css">
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔐</text></svg>">
+</head>
+
+<body>
+
+    <!-- ======== LOGIN SCREEN ======== -->
+    <div class="login-screen" id="login-screen">
+        <div class="login-card">
+            <div class="login-logo">🌹</div>
+            <h1 class="login-title">Área Restrita</h1>
+            <p class="login-subtitle">Imperial Cestas — Painel Administrativo</p>
+
+            <form class="login-form" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label class="form-label">Usuário</label>
+                    <input type="text" id="login-user" class="form-input" placeholder="Digite seu usuário"
+                        autocomplete="username" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Senha</label>
+                    <div class="input-password-wrapper">
+                        <input type="password" id="login-pass" class="form-input" placeholder="Digite sua senha"
+                            autocomplete="current-password" required>
+                        <button type="button" class="toggle-password" onclick="togglePassword()"
+                            title="Mostrar/ocultar senha">👁</button>
+                    </div>
+                </div>
+                <div class="login-error hidden" id="login-error">❌ Usuário ou senha incorretos</div>
+                <button type="submit" class="btn-login">Entrar</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ======== ADMIN PANEL ======== -->
+    <div class="admin-panel hidden" id="admin-panel">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar__brand">
+                <div class="sidebar__logo">🌹</div>
+                <div class="sidebar__name">Imperial<span>Admin</span></div>
+            </div>
+            <nav class="sidebar__nav">
+                <button class="sidebar__nav-item active" onclick="showSection('products')" id="nav-products">
+                    🛍️ Produtos
+                </button>
+                <button class="sidebar__nav-item" onclick="showSection('add')" id="nav-add">
+                    ➕ Adicionar Produto
+                </button>
+                <button class="sidebar__nav-item" onclick="showSection('settings')" id="nav-settings">
+                    ⚙️ Configurações
+                </button>
+            </nav>
+            <div class="sidebar__footer">
+                <a href="index.html" target="_blank" class="btn-view-store">🛒 Ver Loja</a>
+                <button class="btn-logout" onclick="handleLogout()">Sair</button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="admin-main">
+
+            <!-- Header -->
+            <div class="admin-header">
+                <div>
+                    <h2 class="admin-header__title" id="section-title">Gerenciar Produtos</h2>
+                    <p class="admin-header__subtitle" id="section-subtitle">Adicione, edite ou remova produtos da loja
+                    </p>
+                </div>
+                <div class="admin-header__stats">
+                    <div class="stat-badge">
+                        <span class="stat-badge__value" id="stat-total">0</span>
+                        <span class="stat-badge__label">Produtos</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- === SECTION: PRODUCTS LIST === -->
+            <section class="section-content" id="section-products">
+                <div class="section-toolbar">
+                    <input type="search" class="search-input" placeholder="🔍 Buscar produto..."
+                        oninput="filterProductsAdmin(this.value)">
+                    <select class="select-filter" onchange="filterCategoryAdmin(this.value)">
+                        <option value="todos">Todas as categorias</option>
+                        <option value="buques">🌹 Buquês</option>
+                        <option value="noiva">👰 Noiva</option>
+                        <option value="bombom">🍫 Bombom</option>
+                        <option value="cafe">☕ Café da Manhã</option>
+                        <option value="cestas">🎁 Cestas</option>
+                        <option value="frios">🧀 Frios</option>
+                        <option value="canecas">☕ Canecas</option>
+                        <option value="adicionais">➕ Adicionais</option>
+                    </select>
+                    <button class="btn-primary" onclick="showSection('add')">+ Novo Produto</button>
+                </div>
+                <div class="products-table-wrapper">
+                    <table class="products-table">
+                        <thead>
+                            <tr>
+                                <th>Imagem</th>
+                                <th>Nome</th>
+                                <th>Categoria</th>
+                                <th>Preço</th>
+                                <th>Tag</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="products-table-body"></tbody>
+                    </table>
+                    <div class="table-empty hidden" id="table-empty">
+                        <div class="table-empty__icon">🔍</div>
+                        <div>Nenhum produto encontrado</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- === SECTION: ADD / EDIT PRODUCT === -->
+            <section class="section-content hidden" id="section-add">
+                <div class="form-card">
+                    <div class="form-card__header">
+                        <h3 class="form-card__title" id="form-card-title">Novo Produto</h3>
+                        <button class="btn-ghost" onclick="cancelEdit()">← Voltar</button>
+                    </div>
+                    <form onsubmit="saveProduct(event)" id="product-form">
+                        <input type="hidden" id="edit-id">
+                        <div class="form-grid">
+                            <div class="form-group form-group--full">
+                                <label class="form-label">Nome do Produto *</label>
+                                <input type="text" id="f-name" class="form-input"
+                                    placeholder="Ex: Buquê de Rosas Vermelhas" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Preço (R$) *</label>
+                                <input type="number" id="f-price" class="form-input" placeholder="0.00" step="0.01"
+                                    min="0" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Categoria *</label>
+                                <select id="f-category" class="form-input" required>
+                                    <option value="">Selecione...</option>
+                                    <option value="buques">🌹 Buquês</option>
+                                    <option value="noiva">👰 Noiva</option>
+                                    <option value="bombom">🍫 Bombom</option>
+                                    <option value="cafe">☕ Café da Manhã</option>
+                                    <option value="cestas">🎁 Cestas</option>
+                                    <option value="frios">🧀 Frios</option>
+                                    <option value="canecas">☕ Canecas</option>
+                                    <option value="adicionais">➕ Adicionais</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Tag (opcional)</label>
+                                <input type="text" id="f-tag" class="form-input"
+                                    placeholder="Ex: Promoção, Popular, Premium...">
+                            </div>
+                            <div class="form-group form-group--full">
+                                <label class="form-label">Descrição *</label>
+                                <textarea id="f-desc" class="form-input form-textarea" rows="3"
+                                    placeholder="Descreva o produto..." required></textarea>
+                            </div>
+                            <div class="form-group form-group--full">
+                                <label class="form-label">Imagem do Produto *</label>
+                                <div class="img-input-tabs">
+                                    <button type="button" class="img-tab active" id="tab-upload"
+                                        onclick="switchImgTab('upload')">📷 Foto do Computador</button>
+                                    <button type="button" class="img-tab" id="tab-url" onclick="switchImgTab('url')">🔗
+                                        Link (URL)</button>
+                                </div>
+                                <!-- Upload local -->
+                                <div id="img-input-upload">
+                                    <label class="upload-area" id="upload-area" for="f-image-file">
+                                        <div class="upload-area__icon">📁</div>
+                                        <div class="upload-area__text">Clique para escolher uma foto</div>
+                                        <div class="upload-area__hint">JPG, PNG, WEBP — máx. 5MB</div>
+                                        <input type="file" id="f-image-file" accept="image/*"
+                                            onchange="handleImageUpload(event)" style="display:none;">
+                                    </label>
+                                </div>
+                                <!-- URL input (oculto por padrão) -->
+                                <div id="img-input-url" class="hidden">
+                                    <input type="url" id="f-image-url-display" class="form-input"
+                                        placeholder="https://..." oninput="syncImageUrl(this.value)">
+                                </div>
+                                <!-- Campo hidden que guarda o valor real (base64 ou URL) -->
+                                <input type="hidden" id="f-image">
+                                <button type="button" class="btn-clear-img hidden" id="btn-clear-img"
+                                    onclick="clearImage()">✕ Remover imagem</button>
+                            </div>
+
+                        </div>
+
+                        <!-- Image Preview -->
+                        <div class="img-preview-wrapper" id="img-preview-wrapper">
+                            <img id="img-preview" src="" alt="Preview" class="img-preview hidden">
+                            <div class="img-preview-placeholder" id="img-placeholder">
+                                🖼️ Informe a URL da imagem para ver o preview
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="button" class="btn-ghost" onclick="cancelEdit()">Cancelar</button>
+                            <button type="submit" class="btn-primary" id="btn-save">💾 Salvar Produto</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- === SECTION: SETTINGS === -->
+            <section class="section-content hidden" id="section-settings">
+                <div class="settings-grid">
+                    <div class="settings-card">
+                        <div class="settings-card__icon">🔄</div>
+                        <div>
+                            <h3 class="settings-card__title">Resetar Catálogo</h3>
+                            <p class="settings-card__desc">Apaga todas as alterações e volta ao catálogo original do
+                                site.</p>
+                        </div>
+                        <button class="btn-danger" onclick="resetProducts()">Resetar</button>
+                    </div>
+                    <div class="settings-card">
+                        <div class="settings-card__icon">📋</div>
+                        <div>
+                            <h3 class="settings-card__title">Exportar Catálogo</h3>
+                            <p class="settings-card__desc">Baixa o catálogo atual em formato JSON (backup).</p>
+                        </div>
+                        <button class="btn-primary" onclick="exportProducts()">Exportar</button>
+                    </div>
+                    <div class="settings-card">
+                        <div class="settings-card__icon">📤</div>
+                        <div>
+                            <h3 class="settings-card__title">Importar Catálogo</h3>
+                            <p class="settings-card__desc">Restaura um backup JSON exportado anteriormente.</p>
+                        </div>
+                        <label class="btn-primary" style="cursor:pointer;">
+                            Importar
+                            <input type="file" accept=".json" onchange="importProducts(event)" style="display:none;">
+                        </label>
+                    </div>
+                    <div class="settings-card settings-card--info">
+                        <div class="settings-card__icon">🔐</div>
+                        <div>
+                            <h3 class="settings-card__title">Acesso Secreto</h3>
+                            <p class="settings-card__desc">Para acessar o admin, vá diretamente para:
+                                <strong>admin.html</strong> no navegador. Não há nenhum link visível na loja.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- ======== CONFIRM MODAL ======== -->
+    <div class="confirm-overlay hidden" id="confirm-overlay">
+        <div class="confirm-modal">
+            <div class="confirm-modal__icon">⚠️</div>
+            <h3 class="confirm-modal__title" id="confirm-title">Confirmar ação</h3>
+            <p class="confirm-modal__desc" id="confirm-desc"></p>
+            <div class="confirm-modal__actions">
+                <button class="btn-ghost" onclick="closeConfirm()">Cancelar</button>
+                <button class="btn-danger" id="confirm-btn">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======== TOAST ======== -->
+    <div class="admin-toast hidden" id="admin-toast"></div>
+
+    <script src="catalog.js"></script>
+    <script src="supabase.js"></script>
+    <script src="admin.js"></script>
+</body>
+
+</html>
